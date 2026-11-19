@@ -1,4 +1,8 @@
-# San Andrés Vibes · Encuestas de satisfacción (PWA)
+# San Andrés Vibes · Alquiler de buggies + encuestas (PWA)
+
+> **Nuevo:** la app ahora gestiona alquileres de buggies/mulas con tres perfiles (admin, operario, cliente).
+> Ver la sección [Alquileres](#alquileres-admin-operario-y-cliente) al final. Ejecuta también `supabase/rental.sql`.
+
 
 App web instalable (PWA) en React + Vite + Supabase para medir la satisfacción de los clientes de
 **San Andrés Vibes Experiences**, el servicio de alquiler de buggies, mulas y botes pontón en San Andrés Islas.
@@ -85,3 +89,25 @@ public/
   icons/        íconos de la PWA
 supabase/schema.sql
 ```
+
+
+## Alquileres (admin, operario y cliente)
+
+Ejecuta **`supabase/rental.sql`** en el SQL Editor (después de `schema.sql`). Es idempotente.
+
+| Perfil | Entra por | Con | Puede |
+|---|---|---|---|
+| **Admin** | `#/admin` | usuario + contraseña | Todo: operarios, vehículos y documentos, lugares y rutas, ajustes, tiempos y GPS, detalle de clientes, encuesta |
+| **Operario** | `#/admin` | usuario + contraseña | Crear cliente y alquiler (el contador arranca solo), terminar alquiler con foto del comprobante de combustible, crear vehículos, ver el mapa |
+| **Cliente** | `#/cliente` | documento + PIN de 4 dígitos | Ver su vehículo, contador, documentos, parqueadero, lugares, ruta, mecánico de emergencia; GPS opcional |
+
+- Los usuarios de todos los perfiles están en la base de datos (bcrypt + token por encabezado); **no se usa Supabase Auth**.
+- Al crear el alquiler el operario ve el PIN **una sola vez** (puede enviarlo por WhatsApp). Puede generar uno nuevo desde el detalle.
+- Al **terminar el alquiler** se guardan tiempo de uso, comprobante y puntos GPS; el vehículo queda disponible y al
+  cliente le aparece la **encuesta**. Cuando la responde, su acceso se cierra.
+- El GPS del cliente es opcional y solo funciona con la app abierta (limitación de las PWA, más estricta en iPhone).
+- Documentos de vehículos: solo el admin los edita (subir foto/PDF o pegar enlace de Drive). Los archivos van al bucket
+  público `sav-files` de Supabase Storage; si la subida falla por permisos, usa enlaces de Drive.
+- El script crea 21 vehículos con las placas de las carpetas de Drive y los enlaces a cada carpeta: ajusta nombre y tipo en el panel.
+- En **Ajustes** el admin define el parqueadero de recogida (marcándolo en el mapa), el mecánico y los textos de devolución.
+- Mapas con Leaflet + OpenStreetMap (sin API key).

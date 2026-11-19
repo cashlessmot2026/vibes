@@ -6,6 +6,8 @@ import Thanks from './pages/Thanks'
 import { ADMIN_PATH } from './config'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+const ClientApp = lazy(() => import('./client/ClientApp'))
+const Loading = ({ text }) => <div className="center-msg"><div><div className="spinner" />{text}</div></div>
 
 export default function App() {
   const { pathname } = useLocation()
@@ -26,6 +28,14 @@ export default function App() {
         element={
           <Suspense fallback={<div className="center-msg"><div><div className="spinner" />Cargando panel…</div></div>}>
             <AdminApp />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/cliente/*"
+        element={
+          <Suspense fallback={<Loading text="…" />}>
+            <ClientApp />
           </Suspense>
         }
       />

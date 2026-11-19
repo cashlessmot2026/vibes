@@ -41,6 +41,13 @@ export async function getWorker(tag) {
   }
 }
 
+// Encuesta del cliente de un alquiler terminado (requiere su sesión; no se encola offline)
+export async function submitRentalSurvey(answers) {
+  const { error } = await supabase.rpc('client_submit_survey', { p_answers: answers })
+  if (error) throw error
+  return { queued: false }
+}
+
 async function send(item) {
   const { error } = await supabase.rpc('submit_response', { p_tag: item.tag || null, p_answers: item.answers })
   if (error) throw error

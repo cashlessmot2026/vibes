@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Play, ScanLine } from 'lucide-react'
 import { HERO_IMAGES, asset } from '../config'
 import { getWorker } from '../lib/survey'
@@ -19,7 +19,7 @@ export default function Welcome() {
   const { tag: rawTag } = useParams()
   const tag = (rawTag || '').toUpperCase()
   const nav = useNavigate()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [worker, setWorker] = useState(null)
   const [hero, setHero] = useState(0)
   const [scan, setScan] = useState(false)
@@ -82,6 +82,7 @@ export default function Welcome() {
             </div>
           </div>
           <div className="hero-foot">{t('heroFoot')} 🌴</div>
+          <Link to="/cliente" className="hero-client">{lang === 'es' ? 'Tengo un alquiler activo →' : 'I have an active rental →'}</Link>
         </div>
       </section>
       {scan && <Scanner onResult={onScan} onClose={() => setScan(false)} />}

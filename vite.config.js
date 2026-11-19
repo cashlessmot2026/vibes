@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon-64.png', 'icons/apple-touch-icon.png', 'logo.png', 'logo-white.png'],
       manifest: {
-        name: 'San Andrés Vibes · Encuesta',
-        short_name: 'SAV Encuesta',
-        description: 'Encuesta de satisfacción de San Andrés Vibes Experiences',
+        name: 'San Andrés Vibes',
+        short_name: 'SAV',
+        description: 'Alquiler de buggies y mulas · San Andrés Vibes Experiences',
         lang: 'es',
         start_url: base,
         scope: base,

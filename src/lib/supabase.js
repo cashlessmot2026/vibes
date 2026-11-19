@@ -15,16 +15,32 @@ export function setAdminSession(s) {
   try { s ? localStorage.setItem(TOKEN_KEY, JSON.stringify(s)) : localStorage.removeItem(TOKEN_KEY) } catch { /* noop */ }
 }
 
-// Añade el token del admin (si hay sesión) a cada petición; RLS lo valida en Supabase.
-const fetchWithAdmin = (url, opts = {}) => {
-  const s = getAdminSession()
-  if (!s) return fetch(url, opts)
+const CLIENT_KEY = 'sav-client-session'
+
+export function getClientSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLIENT_KEY))
+    if (s?.token && new Date(s.expires_at) > new Date()) return s
+  } catch { /* sin storage */ }
+  return null
+}
+
+export function setClientSession(s) {
+  try { s ? localStorage.setItem(CLIENT_KEY, JSON.stringify(s)) : localStorage.removeItem(CLIENT_KEY) } catch { /* noop */ }
+}
+
+// Añade el token del personal y/o del cliente (si hay sesión) a cada petición; RLS y las funciones lo validan en Supabase.
+const fetchWithTokens = (url, opts = {}) => {
+  const a = getAdminSession()
+  const c = getClientSession()
+  if (!a && !c) return fetch(url, opts)
   const headers = new Headers(opts.headers)
-  headers.set('x-admin-token', s.token)
+  if (a) headers.set('x-admin-token', a.token)
+  if (c) headers.set('x-client-token', c.token)
   return fetch(url, { ...opts, headers })
 }
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
-  global: { fetch: fetchWithAdmin }
+  global: { fetch: fetchWithTokens }
 })

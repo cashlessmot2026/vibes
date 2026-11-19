@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronLeft, ChevronRight, Home, ThumbsDown, ThumbsUp, Send } from 'lucide-react'
 import { asset } from '../config'
-import { loadQuestions, submitSurvey } from '../lib/survey'
+import { loadQuestions, submitSurvey, submitRentalSurvey } from '../lib/survey'
+import { setClientSession } from '../lib/supabase'
 import VehicleSlider from '../components/VehicleSlider'
 import Stars from '../components/Stars'
 import { getSessionTag } from './Welcome'
@@ -72,10 +73,11 @@ function Shell({ children }) {
   return <div className="screen"><div className="center-msg"><div>{children}</div></div></div>
 }
 
-export default function Survey() {
+// rentalMode: encuesta del cliente al terminar su alquiler (se envía con su sesión)
+export default function Survey({ rentalMode = false }) {
   const nav = useNavigate()
   const { t, tq } = useI18n()
-  const tag = getSessionTag()
+  const tag = rentalMode ? '' : getSessionTag()
   const [questions, setQuestions] = useState(null)
   const [error, setError] = useState('')
   const [step, setStep] = useState(0)
@@ -88,7 +90,7 @@ export default function Survey() {
       .catch(() => setError('load'))
   }, [])
 
-  const home = () => nav(tag ? `/t/${tag}` : '/')
+  const home = () => nav(rentalMode ? '/cliente' : tag ? `/t/${tag}` : '/')
   const q = questions?.[step]
   const total = questions?.length || 0
   const last = step === total - 1
@@ -117,7 +119,8 @@ export default function Survey() {
     try {
       const scores = questions.filter((x) => x.type === 'rating' && answers[x.id]).map((x) => answers[x.id])
       const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
-      const res = await submitSurvey(tag, payload)
+      const res = rentalMode ? await submitRentalSurvey(payload) : await submitSurvey(tag, payload)
+      if (rentalMode) setClientSession(null) // el acceso del cliente se cierra al responder
       nav('/gracias', { replace: true, state: { avg, queued: res.queued, tag } })
     } catch {
       setError('send')
