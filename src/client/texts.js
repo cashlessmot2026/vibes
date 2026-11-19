@@ -26,6 +26,7 @@ export const C = {
     routeNote: 'El recorrido sugerido solo aparece en orden en la app Maps.',
     sosTitle: 'Mecánico de emergencia', callMechanic: 'Llamar al', shareLoc: 'Enviar mi ubicación por WhatsApp',
     sosMsg: 'Necesito ayuda con mi vehículo:', noGeo: 'No pudimos obtener tu ubicación.',
+    preview: 'Ver mapa aquí', hidePreview: 'Ocultar mapa', openFile: 'Abrir', noPreview: 'Vista previa no disponible, ábrelo con el botón.',
     ended: 'Tu alquiler terminó. ¡Gracias! Cuéntanos cómo te fue:'
   },
   en: {
@@ -54,6 +55,7 @@ export const C = {
     routeNote: 'The suggested route only appears in order in the Maps app.',
     sosTitle: 'Emergency mechanic', callMechanic: 'Call', shareLoc: 'Send my location via WhatsApp',
     sosMsg: 'I need help with my vehicle:', noGeo: 'We could not get your location.',
+    preview: 'View map here', hidePreview: 'Hide map', openFile: 'Open', noPreview: 'Preview not available, use the button to open it.',
     ended: 'Your rental has ended. Thank you! Tell us how it went:'
   }
 }

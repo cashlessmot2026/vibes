@@ -7,6 +7,7 @@ import LangPicker from '../components/LangPicker'
 import MapView from '../components/MapView'
 import Survey from '../pages/Survey'
 import { Elapsed, fmtTime } from '../lib/format'
+import { mapEmbed, routeEmbed, docPreview, folderEmbed } from '../lib/embed'
 import { C } from './texts'
 
 const KINDS = { buggy: 'Buggy', mula: 'Mula / UTV', ponton: 'Pontoon', otro: '' }
@@ -140,7 +141,7 @@ function Home({ me, content, tx, en, onGps, gpsErr }) {
         <h3><Navigation size={17} /> {tx.pickup}</h3>
         <p className="cl-p"><b>{pick(pp, 'name', en) || tx.pickupDefault}</b></p>
         {pick(pp, 'note', en) && <p className="cl-p">{pick(pp, 'note', en)}</p>}
-        {ppHas && <MapView markers={[{ lat: +pp.lat, lng: +pp.lng, label: 'P', color: '#1fae5b' }]} height={190} />}
+        {ppHas && <Frame src={mapEmbed({ lat: pp.lat, lng: pp.lng })} title={tx.pickup} height={220} />}
         {(ppHas || pp.url) && (
           <a className="btn btn-primary btn-sm" style={{ marginTop: 10 }} href={pp.url || dirLink(pp.lat, pp.lng)} target="_blank" rel="noreferrer">
             <Navigation size={15} /> {tx.directions}
@@ -160,6 +161,43 @@ function Home({ me, content, tx, en, onGps, gpsErr }) {
   )
 }
 
+// Marco (iframe) con vista previa incrustada
+function Frame({ src, title, height = 260 }) {
+  return <iframe className="cl-frame" style={{ height }} src={src} title={title} loading="lazy"
+    referrerPolicy="no-referrer-when-downgrade" allow="fullscreen" />
+}
+
+// Botón que despliega/oculta el mapa del enlace en un marco
+function MapToggle({ src, tx, title, open: initial = false }) {
+  const [open, setOpen] = useState(initial)
+  if (!src) return null
+  return (
+    <>
+      <button className="btn btn-ghost btn-sm" onClick={() => setOpen((o) => !o)}>
+        <MapPin size={15} /> {open ? tx.hidePreview : tx.preview}
+      </button>
+      {open && <div style={{ flexBasis: '100%' }}><Frame src={src} title={title} /></div>}
+    </>
+  )
+}
+
+function DocCard({ d, tx }) {
+  const pv = docPreview(d.url)
+  return (
+    <div className="card">
+      <div className="cl-doc-head">
+        <FileText size={20} color="var(--blue)" /> <b>{d.title}</b>
+        <a className="btn btn-ghost btn-sm" href={d.url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {tx.openFile}</a>
+      </div>
+      {pv?.type === 'image' && (
+        <a href={d.url} target="_blank" rel="noreferrer"><img className="cl-img" src={pv.src} alt={d.title} loading="lazy" /></a>
+      )}
+      {pv?.type === 'frame' && <Frame src={pv.src} title={d.title} height={340} />}
+      {!pv && <p className="hint" style={{ marginTop: 8 }}>{tx.noPreview}</p>}
+    </div>
+  )
+}
+
 function Docs({ tx }) {
   const [docs, setDocs] = useState(null)
   const [folder, setFolder] = useState('')
@@ -168,18 +206,19 @@ function Docs({ tx }) {
     supabase.rpc('client_vehicle_folder').then(({ data }) => setFolder(data || ''))
   }, [])
   if (!docs) return <div className="center-msg"><div className="spinner" /></div>
+  const fEmbed = folderEmbed(folder)
   return (
     <div className="cl-stack">
       <p className="cl-p" style={{ margin: 0 }}>{tx.docsText}</p>
-      {docs.map((d) => (
-        <a key={d.id} className="cl-link" href={d.url} target="_blank" rel="noreferrer">
-          <FileText size={22} color="var(--blue)" /> <span>{d.title}</span> <ExternalLink size={16} className="go" />
-        </a>
-      ))}
+      {docs.map((d) => <DocCard key={d.id} d={d} tx={tx} />)}
       {folder && (
-        <a className="cl-link" href={folder} target="_blank" rel="noreferrer">
-          <FileText size={22} color="var(--teal)" /> <span>{tx.docsFolder}</span> <ExternalLink size={16} className="go" />
-        </a>
+        <div className="card">
+          <div className="cl-doc-head">
+            <FileText size={20} color="var(--teal)" /> <b>{tx.docsFolder}</b>
+            <a className="btn btn-ghost btn-sm" href={folder} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {tx.openFile}</a>
+          </div>
+          {fEmbed && <Frame src={fEmbed} title={tx.docsFolder} height={360} />}
+        </div>
       )}
       {!docs.length && !folder && <div className="empty">{tx.docsEmpty}</div>}
     </div>
@@ -215,7 +254,8 @@ function Places({ content, tx, en }) {
             <div style={{ fontWeight: 700 }}>{pick(p, 'name', en)}</div>
             {pick(p, 'notes', en) && <p className="cl-p" style={{ margin: '4px 0 0' }}>{pick(p, 'notes', en)}</p>}
             <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-              {link && <a className="btn btn-primary btn-sm" href={link} target="_blank" rel="noreferrer"><MapPin size={15} /> {tx.openMaps}</a>}
+              <MapToggle tx={tx} title={pick(p, 'name', en)} src={mapEmbed({ url: p.url, lat: p.lat, lng: p.lng, name: pick(p, 'name', en) })} />
+              {link && <a className="btn btn-primary btn-sm" href={link} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {tx.openMaps}</a>}
               {p.phone && <a className="btn btn-ghost btn-sm" href={`tel:${p.phone}`}><Phone size={15} /> {tx.call}</a>}
             </div>
           </div>
@@ -232,10 +272,12 @@ function Routes({ content, tx, en }) {
     <div className="cl-stack">
       {routes.map((r) => {
         const pts = Array.isArray(r.points) ? r.points : []
+        const embed = routeEmbed(pts, r.maps_url, pick(r, 'name', en))
         return (
           <div className="card" key={r.id}>
             <h3><RouteIcon size={17} /> {pick(r, 'name', en)}</h3>
             {pick(r, 'description', en) && <p className="cl-p">{pick(r, 'description', en)}</p>}
+            {embed && <Frame src={embed} title={pick(r, 'name', en)} height={300} />}
             {pts.length > 0 && (
               <MapView height={240}
                 markers={pts.map((p, i) => ({ lat: p.lat, lng: p.lng, label: String(i + 1), color: '#0a62ae' }))}
