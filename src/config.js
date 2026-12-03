@@ -10,7 +10,8 @@ export const GOOGLE_PLACE_ID = 'ChIJSTFP4YUpRAkRQNgr1cRHY7Y'
 export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`
 export const TRIPADVISOR_REVIEW_URL =
   'https://www.tripadvisor.es/UserReviewEdit-g297482-d24116479-San_Andres_Vibes-San_Andres_Island_San_Andres_and_Providencia_Department.html'
-export const INSTAGRAM_URL = 'https://instagram.com/sanandresvibes'
+export const INSTAGRAM_URL = 'https://www.instagram.com/sanandresvibes/'
+export const TIKTOK_URL = 'https://www.tiktok.com/@sanandresvibes'
 
 const base = import.meta.env.BASE_URL || '/'
 
@@ -24,7 +25,10 @@ export function publicBaseUrl() {
 export const surveyUrlForTag = (tag) =>
   tag ? `${publicBaseUrl()}#/t/${encodeURIComponent(tag)}` : `${publicBaseUrl()}#/`
 
-export const asset = (p) => base + p.replace(/^\//, '')
+// Link permanente de los documentos de un vehículo (se graba en su TAG NFC)
+export const vehicleDocsUrl = (token) => `${publicBaseUrl()}#/v/${encodeURIComponent(token)}`
+
+export const asset =(p) => base + p.replace(/^\//, '')
 
 export const VEHICLE_IMAGES = Array.from({ length: 19 }, (_, i) =>
   asset(`vehicles/v${String(i + 1).padStart(2, '0')}.webp`)

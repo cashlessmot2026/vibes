@@ -158,6 +158,10 @@ img { display: block; max-width: 100%; }
 .review-btn .logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
 .review-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
 .review-btn .go { margin-left: auto; color: var(--muted); }
+.social-row { display: grid; gap: 10px; }
+.review-btn.social .logo { background: none; box-shadow: none; overflow: hidden; }
+.review-btn.social .logo svg { display: block; }
+@media (min-width: 560px) { .social-row { grid-template-columns: 1fr 1fr; } }
 .thanks-sign { font-family: var(--script); font-size: 22px; color: var(--teal); margin-top: auto; }
 
 /* ---------- Escáner ---------- */
@@ -372,6 +376,11 @@ img { display: block; max-width: 100%; }
 .map-dot i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.45); }
 .map-dot b { position: absolute; left: 20px; top: -2px; white-space: nowrap; font: 700 11px var(--sans); color: var(--ink); background: rgba(255,255,255,.92); padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .leaflet-container { font-family: var(--sans); }
+.map-pop { display: grid; gap: 2px; font-size: 13px; line-height: 1.35; min-width: 150px; }
+.map-pop b { font-size: 14px; }
+.map-pop a { margin-top: 4px; font-weight: 600; }
+.loc-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 8px 4px 0; }
+.loc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .hero-client { display: block; text-align: center; color: #fff; opacity: .85; font-size: 13px; margin-top: 8px; text-decoration: underline; }
 
 @media (max-width: 900px) {

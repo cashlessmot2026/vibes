@@ -7,15 +7,17 @@ import { ADMIN_PATH } from './config'
 
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 const ClientApp = lazy(() => import('./client/ClientApp'))
+const VehicleDocs = lazy(() => import('./pages/VehicleDocs'))
 const Loading = ({ text }) => <div className="center-msg"><div><div className="spinner" />{text}</div></div>
 
 export default function App() {
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/' + ADMIN_PATH)
+  const ownTitle = isAdmin || pathname.startsWith('/cliente') || pathname.startsWith('/v/')
   useEffect(() => {
     document.body.classList.toggle('public', !isAdmin)
-    if (!isAdmin) document.title = 'San Andrés Vibes · Encuesta'
-  }, [isAdmin])
+    if (!ownTitle) document.title = 'San Andrés Vibes · Encuesta'
+  }, [isAdmin, ownTitle])
 
   return (
     <Routes>
@@ -36,6 +38,14 @@ export default function App() {
         element={
           <Suspense fallback={<Loading text="…" />}>
             <ClientApp />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/v/:token"
+        element={
+          <Suspense fallback={<Loading text="…" />}>
+            <VehicleDocs />
           </Suspense>
         }
       />

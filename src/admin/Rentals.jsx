@@ -4,7 +4,10 @@ import { QRCodeSVG } from 'qrcode.react'
 import { supabase } from '../lib/supabase'
 import { uploadFile } from '../lib/files'
 import { publicBaseUrl } from '../config'
-import { Elapsed, defaultDue, fmtDateTime, fmtDuration, fmtTime } from '../lib/format'
+import { Elapsed, defaultDue, fmtAgo, fmtDateTime, fmtDuration, fmtTime, mapsLink, useNow } from '../lib/format'
+import MapView from '../components/MapView'
+import { LOC_COLORS, LOC_LABEL, toMarkers, vehicleLocations } from './locations'
+import { LocLegend } from './LiveMap'
 import { Modal, Field, errMsg, KINDS } from './ui'
 import RentalDetail from './RentalDetail'
 
@@ -187,6 +190,9 @@ export default function Rentals({ data, role }) {
       `${r.client_name} ${r.client_document} ${r.vehicles?.plate} ${r.vehicles?.name}`.toLowerCase().includes(s)))
   }, [rentals, q])
   const list = view === 'active' ? active : history
+  const now = useNow(30000)
+  const locs = useMemo(() => vehicleLocations({ rentals, vehicles, last }, { now }), [rentals, vehicles, last, now])
+  const markers = useMemo(() => toMarkers(locs, now), [locs, now])
   const detailRental = detail && rentals.find((r) => r.id === detail)
 
   return (
@@ -209,11 +215,19 @@ export default function Rentals({ data, role }) {
       {view === 'history' && (
         <input className="input" style={{ width: '100%', marginBottom: 12 }} placeholder="Buscar por cliente, documento o placa…" value={q} onChange={(e) => setQ(e.target.value)} />
       )}
+      {view === 'active' && active.length > 0 && (
+        <div className="card" style={{ padding: 10, marginBottom: 14 }}>
+          {markers.length ? <MapView markers={markers} height={300} /> : (
+            <div className="empty" style={{ padding: 18 }}>Ningún cliente ha compartido su ubicación todavía.</div>
+          )}
+          {markers.length > 0 && <LocLegend />}
+        </div>
+      )}
       {loading && !rentals.length ? <div className="empty"><div className="spinner" />Cargando…</div> : !list.length ? (
         <div className="card empty">{view === 'active' ? 'No hay alquileres en curso.' : 'Sin resultados.'}</div>
       ) : list.map((r) => {
         const overdue = r.status === 'active' && r.due_at && new Date(r.due_at) < new Date()
-        const pt = last[r.id]
+        const loc = locs.find((x) => x.key === r.id)
         return (
           <div className="list-item" key={r.id}>
             <div className="grow">
@@ -232,7 +246,11 @@ export default function Rentals({ data, role }) {
                     <Clock size={12} style={{ verticalAlign: -2 }} /> <b style={{ color: 'var(--ink)' }}><Elapsed start={r.started_at} /></b>
                     {' · '}devolución {fmtTime(r.due_at)}
                     {overdue && <span style={{ color: 'var(--bad)', fontWeight: 700 }}> <AlertTriangle size={12} style={{ verticalAlign: -2 }} /> vencido</span>}
-                    {pt && <> · GPS {fmtTime(pt.recorded_at)}</>}
+                    {loc && (
+                      <> · <a href={mapsLink(loc.lat, loc.lng)} target="_blank" rel="noreferrer" style={{ color: LOC_COLORS[loc.state], fontWeight: 600 }}>
+                        <MapPin size={12} style={{ verticalAlign: -2 }} /> {LOC_LABEL[loc.state].toLowerCase()} {fmtAgo(loc.at, now)}
+                      </a></>
+                    )}
                   </>
                 ) : (
                   <>{fmtDateTime(r.started_at)} → {fmtTime(r.ended_at)} · {fmtDuration(r.duration_seconds)}{r.survey_done ? ' · encuesta ✓' : ''}</>

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Check, ChevronRight, Home } from 'lucide-react'
-import { GOOGLE_REVIEW_URL, TRIPADVISOR_REVIEW_URL } from '../config'
+import { GOOGLE_REVIEW_URL, INSTAGRAM_URL, TIKTOK_URL, TRIPADVISOR_REVIEW_URL } from '../config'
 import VehicleSlider from '../components/VehicleSlider'
 import { useI18n } from '../i18n'
 
@@ -18,6 +18,31 @@ const Owl = () => (
     <circle cx="7.6" cy="12.6" r="3.4" fill="#fff" /><circle cx="16.4" cy="12.6" r="3.4" fill="#fff" />
     <circle cx="7.6" cy="12.6" r="1.6" fill="#000" /><circle cx="16.4" cy="12.6" r="1.6" fill="#000" />
     <path d="M10.6 15.8L12 17.6l1.4-1.8z" fill="#000" />
+  </svg>
+)
+
+const InstagramLogo = () => (
+  <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+    <defs>
+      <radialGradient id="ig-grad" cx="28%" cy="105%" r="130%">
+        <stop offset="0" stopColor="#fdf497" /><stop offset=".08" stopColor="#fdf497" />
+        <stop offset=".45" stopColor="#fd5949" /><stop offset=".62" stopColor="#d6249f" /><stop offset=".95" stopColor="#285aeb" />
+      </radialGradient>
+    </defs>
+    <rect width="36" height="36" rx="10" fill="url(#ig-grad)" />
+    <rect x="8" y="8" width="20" height="20" rx="6" fill="none" stroke="#fff" strokeWidth="2.4" />
+    <circle cx="18" cy="18" r="4.8" fill="none" stroke="#fff" strokeWidth="2.4" />
+    <circle cx="23.8" cy="12.2" r="1.5" fill="#fff" />
+  </svg>
+)
+const TikTokLogo = () => (
+  <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#000" />
+    <g transform="translate(7 7) scale(.92)">
+      <path transform="translate(-.6 .6)" fill="#25f4ee" d="M16.6 0h-3.9v16.2a3.4 3.4 0 1 1-2.4-3.3V8.9a7.4 7.4 0 1 0 6.3 7.3V8a9.3 9.3 0 0 0 5.4 1.7V5.8A5.4 5.4 0 0 1 16.6 0z" />
+      <path transform="translate(.6 -.6)" fill="#fe2c55" d="M16.6 0h-3.9v16.2a3.4 3.4 0 1 1-2.4-3.3V8.9a7.4 7.4 0 1 0 6.3 7.3V8a9.3 9.3 0 0 0 5.4 1.7V5.8A5.4 5.4 0 0 1 16.6 0z" />
+      <path fill="#fff" d="M16.6 0h-3.9v16.2a3.4 3.4 0 1 1-2.4-3.3V8.9a7.4 7.4 0 1 0 6.3 7.3V8a9.3 9.3 0 0 0 5.4 1.7V5.8A5.4 5.4 0 0 1 16.6 0z" />
+    </g>
   </svg>
 )
 
@@ -55,6 +80,23 @@ export default function Thanks() {
             <span>{t('trip')}<small>{t('tripSub')}</small></span>
             <ChevronRight className="go" size={20} />
           </a>
+        </div>
+
+        <div className="review-card">
+          <h3>{t('follow')}</h3>
+          <p style={{ fontSize: 13.5, marginTop: -4 }}>{t('followSub')}</p>
+          <div className="social-row">
+            <a className="review-btn social" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram @sanandresvibes">
+              <span className="logo"><InstagramLogo /></span>
+              <span>Instagram<small>{t('igSub')}</small></span>
+              <ChevronRight className="go" size={20} />
+            </a>
+            <a className="review-btn social" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label="TikTok @sanandresvibes">
+              <span className="logo"><TikTokLogo /></span>
+              <span>TikTok<small>{t('ttSub')}</small></span>
+              <ChevronRight className="go" size={20} />
+            </a>
+          </div>
         </div>
 
         <div style={{ width: '100%' }}><VehicleSlider caption={t('bye')} /></div>

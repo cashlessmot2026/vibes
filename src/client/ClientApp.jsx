@@ -7,7 +7,8 @@ import LangPicker from '../components/LangPicker'
 import MapView from '../components/MapView'
 import Survey from '../pages/Survey'
 import { Elapsed, fmtTime } from '../lib/format'
-import { mapEmbed, routeEmbed, docPreview, folderEmbed } from '../lib/embed'
+import { mapEmbed, routeEmbed } from '../lib/embed'
+import { DocCard, FolderCard, Frame } from '../components/DocPreview'
 import { C } from './texts'
 
 const KINDS = { buggy: 'Buggy', mula: 'Mula / UTV', ponton: 'Pontoon', otro: '' }
@@ -161,12 +162,6 @@ function Home({ me, content, tx, en, onGps, gpsErr }) {
   )
 }
 
-// Marco (iframe) con vista previa incrustada
-function Frame({ src, title, height = 260 }) {
-  return <iframe className="cl-frame" style={{ height }} src={src} title={title} loading="lazy"
-    referrerPolicy="no-referrer-when-downgrade" allow="fullscreen" />
-}
-
 // Botón que despliega/oculta el mapa del enlace en un marco
 function MapToggle({ src, tx, title, open: initial = false }) {
   const [open, setOpen] = useState(initial)
@@ -181,23 +176,6 @@ function MapToggle({ src, tx, title, open: initial = false }) {
   )
 }
 
-function DocCard({ d, tx }) {
-  const pv = docPreview(d.url)
-  return (
-    <div className="card">
-      <div className="cl-doc-head">
-        <FileText size={20} color="var(--blue)" /> <b>{d.title}</b>
-        <a className="btn btn-ghost btn-sm" href={d.url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {tx.openFile}</a>
-      </div>
-      {pv?.type === 'image' && (
-        <a href={d.url} target="_blank" rel="noreferrer"><img className="cl-img" src={pv.src} alt={d.title} loading="lazy" /></a>
-      )}
-      {pv?.type === 'frame' && <Frame src={pv.src} title={d.title} height={340} />}
-      {!pv && <p className="hint" style={{ marginTop: 8 }}>{tx.noPreview}</p>}
-    </div>
-  )
-}
-
 function Docs({ tx }) {
   const [docs, setDocs] = useState(null)
   const [folder, setFolder] = useState('')
@@ -206,20 +184,11 @@ function Docs({ tx }) {
     supabase.rpc('client_vehicle_folder').then(({ data }) => setFolder(data || ''))
   }, [])
   if (!docs) return <div className="center-msg"><div className="spinner" /></div>
-  const fEmbed = folderEmbed(folder)
   return (
     <div className="cl-stack">
       <p className="cl-p" style={{ margin: 0 }}>{tx.docsText}</p>
       {docs.map((d) => <DocCard key={d.id} d={d} tx={tx} />)}
-      {folder && (
-        <div className="card">
-          <div className="cl-doc-head">
-            <FileText size={20} color="var(--teal)" /> <b>{tx.docsFolder}</b>
-            <a className="btn btn-ghost btn-sm" href={folder} target="_blank" rel="noreferrer"><ExternalLink size={15} /> {tx.openFile}</a>
-          </div>
-          {fEmbed && <Frame src={fEmbed} title={tx.docsFolder} height={360} />}
-        </div>
-      )}
+      <FolderCard folder={folder} tx={tx} />
       {!docs.length && !folder && <div className="empty">{tx.docsEmpty}</div>}
     </div>
   )

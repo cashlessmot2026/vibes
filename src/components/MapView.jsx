@@ -13,14 +13,20 @@ const icon = (color, label) =>
     iconAnchor: [9, 9]
   })
 
+// Contenido del globo al tocar un marcador: { title, lines: [], href?, hrefLabel? }
+const popupHtml = (p) =>
+  `<div class="map-pop"><b>${esc(p.title)}</b>${(p.lines || []).filter(Boolean).map((l) => `<div>${esc(l)}</div>`).join('')}` +
+  (p.href ? `<a href="${esc(p.href)}" target="_blank" rel="noreferrer">${esc(p.hrefLabel || 'Abrir en Google Maps')}</a>` : '') + '</div>'
+
 /**
- * markers: [{ lat, lng, label?, color? }]   track: [[lat, lng], ...] (línea)
+ * markers: [{ lat, lng, label?, color?, popup?, faded? }]   track: [[lat, lng], ...] (línea)
  * onMapClick(lat, lng): permite agregar puntos tocando el mapa
  */
 export default function MapView({ markers = [], track = [], height = 260, fit = true, onMapClick, className = '' }) {
   const el = useRef(null)
   const map = useRef(null)
   const layer = useRef(null)
+  const lastFit = useRef(null)
   const clickRef = useRef(onMapClick)
   clickRef.current = onMapClick
 
@@ -51,10 +57,18 @@ export default function MapView({ markers = [], track = [], height = 260, fit = 
     track.forEach((p) => pts.push(p))
     markers.forEach((mk) => {
       if (mk.lat == null || mk.lng == null) return
-      L.marker([mk.lat, mk.lng], { icon: icon(mk.color || '#e5484d', mk.label) }).addTo(g)
+      const m = L.marker([mk.lat, mk.lng], { icon: icon(mk.color || '#e5484d', mk.label), opacity: mk.faded ? 0.75 : 1, zIndexOffset: mk.faded ? 0 : 500 }).addTo(g)
+      if (mk.popup) m.bindPopup(popupHtml(mk.popup))
+      if (mk.accuracy > 25 && mk.accuracy < 2000) {
+        L.circle([mk.lat, mk.lng], { radius: mk.accuracy, color: mk.color, weight: 1, fillOpacity: 0.08, interactive: false }).addTo(g)
+      }
       pts.push([mk.lat, mk.lng])
     })
-    if (fit && pts.length) {
+    // Reencuadra solo cuando aparecen o desaparecen marcadores (no cada vez que se mueven),
+    // para no quitarle el zoom a quien está mirando el mapa
+    const fitKey = JSON.stringify([markers.map((mk) => mk.label ?? ''), track.length])
+    if (fit && pts.length && fitKey !== lastFit.current) {
+      lastFit.current = fitKey
       if (pts.length === 1) map.current.setView(pts[0], 16)
       else map.current.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 17 })
     }

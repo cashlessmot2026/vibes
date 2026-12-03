@@ -27,7 +27,10 @@ export const C = {
     sosTitle: 'Mecánico de emergencia', callMechanic: 'Llamar al', shareLoc: 'Enviar mi ubicación por WhatsApp',
     sosMsg: 'Necesito ayuda con mi vehículo:', noGeo: 'No pudimos obtener tu ubicación.',
     preview: 'Ver mapa aquí', hidePreview: 'Ocultar mapa', openFile: 'Abrir', noPreview: 'Vista previa no disponible, ábrelo con el botón.',
-    ended: 'Tu alquiler terminó. ¡Gracias! Cuéntanos cómo te fue:'
+    ended: 'Tu alquiler terminó. ¡Gracias! Cuéntanos cómo te fue:',
+    vdTitle: 'Documentos del vehículo', vdText: 'Documentos vigentes de este vehículo de San Andrés Vibes.',
+    vdNotFound: 'Este link no es válido o el vehículo ya no existe. Pide ayuda a nuestro equipo.',
+    vdError: 'No se pudieron cargar los documentos. Revisa tu conexión e inténtalo de nuevo.', retry: 'Reintentar'
   },
   en: {
     loginTitle: 'My tour',
@@ -56,6 +59,9 @@ export const C = {
     sosTitle: 'Emergency mechanic', callMechanic: 'Call', shareLoc: 'Send my location via WhatsApp',
     sosMsg: 'I need help with my vehicle:', noGeo: 'We could not get your location.',
     preview: 'View map here', hidePreview: 'Hide map', openFile: 'Open', noPreview: 'Preview not available, use the button to open it.',
-    ended: 'Your rental has ended. Thank you! Tell us how it went:'
+    ended: 'Your rental has ended. Thank you! Tell us how it went:',
+    vdTitle: 'Vehicle documents', vdText: 'Current documents for this San Andrés Vibes vehicle.',
+    vdNotFound: 'This link is not valid or the vehicle no longer exists. Please ask our team for help.',
+    vdError: 'The documents could not be loaded. Check your connection and try again.', retry: 'Retry'
   }
 }

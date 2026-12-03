@@ -1,8 +1,111 @@
-import { useEffect, useState } from 'react'
-import { ExternalLink, FileText, Link2, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { QRCodeCanvas } from 'qrcode.react'
+import { Check, Copy, Download, ExternalLink, FileText, Link2, Nfc, Pencil, Plus, RefreshCw, Share2, Trash2, Upload } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { removeFile, uploadFile } from '../lib/files'
+import { asset, vehicleDocsUrl } from '../config'
+import { canWriteNfc, noNfcHelp, writeNfcUrl } from '../lib/nfc'
+import { fmtDateTime } from '../lib/format'
 import { Modal, Field, errMsg, KINDS, STATUS_LABEL, STATUS_PILL } from './ui'
+
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('')
+
+// Link permanente a los documentos del vehículo + grabarlo en un TAG NFC
+function LinkModal({ vehicle, onClose, onChanged }) {
+  const qrRef = useRef(null)
+  const [token, setToken] = useState(vehicle.doc_token)
+  const [assigned, setAssigned] = useState(vehicle.nfc_assigned_at)
+  const [nfc, setNfc] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const [err, setErr] = useState('')
+  const url = token ? vehicleDocsUrl(token) : ''
+  const nativeNfc = canWriteNfc()
+
+  const save = async (row) => {
+    setErr('')
+    const { error } = await supabase.from('vehicles').update(row).eq('id', vehicle.id)
+    if (error) { setErr(errMsg(error)); return false }
+    onChanged()
+    return true
+  }
+  const markAssigned = async () => {
+    const now = new Date().toISOString()
+    if (await save({ nfc_assigned_at: now })) setAssigned(now)
+  }
+  const writeTag = async () => {
+    if (await writeNfcUrl(url, setNfc, `¡TAG grabado! Al acercar un iPhone o Android se abren los documentos de ${vehicle.plate}.`)) await markAssigned()
+  }
+  const unassign = async () => {
+    if (await save({ nfc_assigned_at: null })) setAssigned(null)
+  }
+  const regenerate = async () => {
+    if (!window.confirm('¿Crear un link nuevo? El link anterior y el TAG NFC que lo tenga dejarán de funcionar y tendrás que grabar el TAG otra vez.')) return
+    const t = newToken()
+    if (await save({ doc_token: t, nfc_assigned_at: null })) { setToken(t); setAssigned(null); setNfc(null) }
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* noop */ }
+  }
+  const share = () => navigator.share?.({ title: `Documentos ${vehicle.plate}`, url }).catch(() => {})
+  const downloadQr = () => {
+    const a = document.createElement('a')
+    a.href = qrRef.current.toDataURL('image/png')
+    a.download = `documentos-${vehicle.plate}.png`
+    a.click()
+  }
+
+  return (
+    <Modal title={`Link de documentos · ${vehicle.plate}`} onClose={onClose}>
+      {!token ? (
+        <div className="notice">
+          Falta actualizar la base de datos: en Supabase → SQL Editor ejecuta otra vez <b>supabase/rental.sql</b> y recarga el panel.
+        </div>
+      ) : (
+        <>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Este link es permanente y abre la pestaña de documentos de <b>{vehicle.name}</b> sin iniciar sesión.
+            Grábalo en el TAG NFC del vehículo (o imprime el QR como respaldo).
+          </p>
+          <div style={{ display: 'grid', justifyItems: 'center', gap: 10, margin: '6px 0 14px' }}>
+            <QRCodeCanvas ref={qrRef} value={url} size={170} level="M" marginSize={2} fgColor="#063e72"
+              imageSettings={{ src: asset('icons/favicon-64.png'), height: 30, width: 30, excavate: true }} />
+            <input className="input" readOnly value={url} onFocus={(e) => e.target.select()} style={{ width: '100%', fontSize: 13 }} />
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button className="btn btn-ghost btn-sm" onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Copiado' : 'Copiar link'}</button>
+            {typeof navigator.share === 'function' && <button className="btn btn-ghost btn-sm" onClick={share}><Share2 size={15} /> Compartir</button>}
+            <a className="btn btn-ghost btn-sm" href={url} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir</a>
+            <button className="btn btn-ghost btn-sm" onClick={downloadQr}><Download size={15} /> QR</button>
+          </div>
+
+          <div className="tr-box" style={{ marginTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <Nfc size={18} color="var(--teal)" /> <b style={{ flex: 1 }}>TAG NFC</b>
+              {assigned
+                ? <span className="pill ok">Asignado · {fmtDateTime(assigned)}</span>
+                : <span className="pill off">Sin asignar</span>}
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary btn-sm" onClick={writeTag} disabled={nfc?.kind === 'wait'}>
+                <Nfc size={15} /> {assigned ? 'Volver a grabar TAG' : 'Asignar TAG NFC'}
+              </button>
+              {!nativeNfc && !assigned && <button className="btn btn-ghost btn-sm" onClick={markAssigned}><Check size={15} /> Ya lo grabé con NFC Tools</button>}
+              {assigned && <button className="btn btn-ghost btn-sm" onClick={unassign}>Quitar asignación</button>}
+            </div>
+            {!nativeNfc && !nfc && <p className="hint" style={{ margin: '10px 0 0' }}>{noNfcHelp()}</p>}
+            {nfc && <div className={'nfc-status ' + nfc.kind} style={{ marginTop: 10 }} onClick={() => nfc.kind !== 'wait' && setNfc(null)}>{nfc.text}</div>}
+          </div>
+
+          {err && <p className="err">{err}</p>}
+          <div className="modal-foot" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <button className="btn btn-ghost btn-sm" onClick={regenerate} title="Invalida el link actual"><RefreshCw size={15} /> Cambiar link</button>
+            <button className="btn btn-primary btn-sm" onClick={onClose}>Listo</button>
+          </div>
+        </>
+      )}
+    </Modal>
+  )
+}
 
 function Docs({ vehicle }) {
   const [docs, setDocs] = useState([])
@@ -148,6 +251,8 @@ export default function Vehicles({ data, role }) {
   const { vehicles, reload } = data
   const isAdmin = role === 'admin'
   const [modal, setModal] = useState(null) // null | 'new' | vehicle
+  const [linkFor, setLinkFor] = useState(null) // id del vehículo
+  const linkVehicle = linkFor && vehicles.find((v) => v.id === linkFor)
 
   return (
     <>
@@ -165,6 +270,11 @@ export default function Vehicles({ data, role }) {
             <div className="s">{KINDS[v.kind]}{v.notes ? ` · ${v.notes}` : ''}</div>
           </div>
           <span className={'pill ' + STATUS_PILL[v.status]}>{STATUS_LABEL[v.status]}</span>
+          {isAdmin && (
+            <button className="btn btn-ghost btn-sm" onClick={() => setLinkFor(v.id)} title="Link de documentos y TAG NFC">
+              <Nfc size={15} /> Link / NFC {v.nfc_assigned_at && <Check size={14} color="var(--ok)" />}
+            </button>
+          )}
           {isAdmin && <button className="btn btn-ghost btn-sm" onClick={() => setModal(v)}><Pencil size={15} /> Editar / docs</button>}
         </div>
       ))}
@@ -172,6 +282,7 @@ export default function Vehicles({ data, role }) {
         <VehicleModal vehicle={modal === 'new' ? null : modal} isAdmin={isAdmin}
           onClose={() => setModal(null)} onSaved={() => { setModal(null); reload() }} />
       )}
+      {linkVehicle && <LinkModal vehicle={linkVehicle} onClose={() => setLinkFor(null)} onChanged={reload} />}
     </>
   )
 }

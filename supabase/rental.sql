@@ -472,6 +472,9 @@ begin
   if not exists (select 1 from public.rentals where id = v_id and status = 'active' and gps_consent) then return; end if;
   if exists (select 1 from public.gps_points where rental_id = v_id and recorded_at > now() - interval '20 seconds') then return; end if;
   insert into public.gps_points (rental_id, lat, lng, accuracy) values (v_id, p_lat, p_lng, p_acc);
+  -- Última ubicación conocida del vehículo (columnas de la sección 10)
+  update public.vehicles v set last_lat = p_lat, last_lng = p_lng, last_gps_at = now(), last_gps_rental = v_id
+  from public.rentals r where r.id = v_id and v.id = r.vehicle_id;
 end; $$;
 
 create or replace function public.client_docs()
@@ -598,3 +601,47 @@ insert into public.settings (key, value) values
      'es', 'No parquear en la zona centro. Si necesitas parquear allí, usa el parqueadero (debe pagar).',
      'en', 'Do not park in the center area. If you need to park there, use the paid parking.'))
 on conflict (key) do nothing;
+
+-- ---------------------------------------------------------------------
+-- 10. Link permanente de documentos por vehículo (para TAG NFC)
+--     y última ubicación GPS conocida de cada vehículo
+-- ---------------------------------------------------------------------
+alter table public.vehicles add column if not exists doc_token       text;
+alter table public.vehicles add column if not exists nfc_assigned_at timestamptz;
+alter table public.vehicles add column if not exists last_lat        double precision;
+alter table public.vehicles add column if not exists last_lng        double precision;
+alter table public.vehicles add column if not exists last_gps_at     timestamptz;
+alter table public.vehicles add column if not exists last_gps_rental uuid references public.rentals (id) on delete set null;
+
+update public.vehicles set doc_token = encode(extensions.gen_random_bytes(9), 'hex') where doc_token is null;
+alter table public.vehicles alter column doc_token set default encode(extensions.gen_random_bytes(9), 'hex');
+alter table public.vehicles alter column doc_token set not null;
+create unique index if not exists vehicles_doc_token_idx on public.vehicles (doc_token);
+
+-- Rellena la última ubicación con los puntos GPS que ya existían
+update public.vehicles v set last_lat = g.lat, last_lng = g.lng, last_gps_at = g.recorded_at, last_gps_rental = g.rental_id
+from (
+  select distinct on (r.vehicle_id) r.vehicle_id, p.lat, p.lng, p.recorded_at, p.rental_id
+  from public.gps_points p join public.rentals r on r.id = p.rental_id
+  order by r.vehicle_id, p.recorded_at desc
+) g
+where v.id = g.vehicle_id and v.last_gps_at is null;
+
+-- Página pública de documentos: cualquiera con el link (TAG NFC del vehículo) la ve, sin iniciar sesión.
+-- El token es aleatorio (no se puede adivinar a partir de la placa).
+create or replace function public.public_vehicle_docs(p_token text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v public.vehicles%rowtype;
+begin
+  if p_token is null or char_length(p_token) < 12 then return null; end if;
+  select * into v from public.vehicles where doc_token = p_token;
+  if not found then return null; end if;
+  return jsonb_build_object(
+    'plate', v.plate, 'name', v.name, 'kind', v.kind, 'folder', v.drive_folder_url,
+    'docs', coalesce((
+      select jsonb_agg(jsonb_build_object('id', d.id, 'title', d.title, 'url', d.url) order by d.created_at)
+      from public.vehicle_docs d where d.vehicle_id = v.id
+    ), '[]'::jsonb)
+  );
+end; $$;
+grant execute on function public.public_vehicle_docs(text) to anon, authenticated;

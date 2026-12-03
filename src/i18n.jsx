@@ -12,6 +12,7 @@ export const TRANSLATION_LANGS = LANGS.filter((l) => l.code !== 'es')
 
 const T = {
   es: {
+    follow: '¡Síguenos en redes! 🌴', followSub: 'Mira más aventuras y comparte las tuyas.', igSub: 'Fotos y videos de nuestros recorridos', ttSub: 'Videos de nuestras aventuras',
     heroTitle1: 'Tu opinión', heroTitle2: 'nos impulsa',
     heroText: 'Ayúdanos a mejorar completando esta breve encuesta sobre tu experiencia en San Andrés. Solo toma 1 minuto.',
     start: 'Comenzar encuesta', scan: 'Escanear QR / NFC', install: 'Instalar app',
@@ -39,6 +40,7 @@ const T = {
     bye: '¡Hasta la próxima aventura!', backHome: 'Volver al inicio'
   },
   en: {
+    follow: 'Follow us on social media! 🌴', followSub: 'See more adventures and share yours.', igSub: 'Photos and videos of our tours', ttSub: 'Videos of our adventures',
     heroTitle1: 'Your opinion', heroTitle2: 'drives us',
     heroText: 'Help us improve by completing this short survey about your experience in San Andrés. It only takes 1 minute.',
     start: 'Start survey', scan: 'Scan QR / NFC', install: 'Install app',
@@ -66,6 +68,7 @@ const T = {
     bye: 'See you on the next adventure!', backHome: 'Back to start'
   },
   fr: {
+    follow: 'Suivez-nous sur les réseaux ! 🌴', followSub: 'Découvrez d’autres aventures et partagez les vôtres.', igSub: 'Photos et vidéos de nos excursions', ttSub: 'Vidéos de nos aventures',
     heroTitle1: 'Votre avis', heroTitle2: 'nous fait avancer',
     heroText: 'Aidez-nous à nous améliorer en répondant à ce court questionnaire sur votre expérience à San Andrés. Cela ne prend qu’une minute.',
     start: 'Commencer', scan: 'Scanner QR / NFC', install: 'Installer l’app',
@@ -93,6 +96,7 @@ const T = {
     bye: 'À la prochaine aventure !', backHome: 'Retour à l’accueil'
   },
   it: {
+    follow: 'Seguici sui social! 🌴', followSub: 'Guarda altre avventure e condividi le tue.', igSub: 'Foto e video dei nostri tour', ttSub: 'Video delle nostre avventure',
     heroTitle1: 'La tua opinione', heroTitle2: 'ci dà la spinta',
     heroText: 'Aiutaci a migliorare completando questo breve sondaggio sulla tua esperienza a San Andrés. Richiede solo 1 minuto.',
     start: 'Inizia il sondaggio', scan: 'Scansiona QR / NFC', install: 'Installa l’app',
@@ -120,6 +124,7 @@ const T = {
     bye: 'Alla prossima avventura!', backHome: 'Torna all’inizio'
   },
   de: {
+    follow: 'Folgen Sie uns in den sozialen Medien! 🌴', followSub: 'Entdecken Sie weitere Abenteuer und teilen Sie Ihre.', igSub: 'Fotos und Videos unserer Touren', ttSub: 'Videos unserer Abenteuer',
     heroTitle1: 'Ihre Meinung', heroTitle2: 'treibt uns an',
     heroText: 'Helfen Sie uns, besser zu werden, und beantworten Sie diese kurze Umfrage zu Ihrem Erlebnis auf San Andrés. Es dauert nur 1 Minute.',
     start: 'Umfrage starten', scan: 'QR / NFC scannen', install: 'App installieren',
@@ -147,6 +152,7 @@ const T = {
     bye: 'Bis zum nächsten Abenteuer!', backHome: 'Zurück zum Start'
   },
   pt: {
+    follow: 'Siga-nos nas redes! 🌴', followSub: 'Veja mais aventuras e compartilhe as suas.', igSub: 'Fotos e vídeos dos nossos passeios', ttSub: 'Vídeos das nossas aventuras',
     heroTitle1: 'Sua opinião', heroTitle2: 'nos impulsiona',
     heroText: 'Ajude-nos a melhorar respondendo a esta breve pesquisa sobre sua experiência em San Andrés. Leva só 1 minuto.',
     start: 'Começar pesquisa', scan: 'Escanear QR / NFC', install: 'Instalar app',
