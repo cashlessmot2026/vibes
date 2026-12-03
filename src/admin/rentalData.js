@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-const RENTAL_SELECT = '*, vehicles(plate, name, kind)'
+// vehicles!vehicle_id: indica qué relación usar (vehicles también guarda last_gps_rental)
+const RENTAL_SELECT = '*, vehicles!vehicle_id(plate, name, kind)'
 
 // Alquileres, vehículos y última posición GPS de cada alquiler activo. Se actualiza cada 15 s.
 export function useRentalData(poll = 15000) {

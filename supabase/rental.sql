@@ -611,7 +611,8 @@ alter table public.vehicles add column if not exists nfc_assigned_at timestamptz
 alter table public.vehicles add column if not exists last_lat        double precision;
 alter table public.vehicles add column if not exists last_lng        double precision;
 alter table public.vehicles add column if not exists last_gps_at     timestamptz;
-alter table public.vehicles add column if not exists last_gps_rental uuid references public.rentals (id) on delete set null;
+alter table public.vehicles add column if not exists last_gps_rental uuid;  -- sin FK: una 2.ª relación rentals↔vehicles rompe los embeds de la API
+alter table public.vehicles drop constraint if exists vehicles_last_gps_rental_fkey;
 
 update public.vehicles set doc_token = encode(extensions.gen_random_bytes(9), 'hex') where doc_token is null;
 alter table public.vehicles alter column doc_token set default encode(extensions.gen_random_bytes(9), 'hex');
